@@ -1,0 +1,68 @@
+import curses
+
+ROWS = 6
+COLS = 7
+
+# Valeurs possibles dans la grille
+EMPTY = 0
+RED = 1
+YELLOW = 2
+
+def draw_board(stdscr, board):
+    stdscr.clear()
+    h, w = stdscr.getmaxyx()
+
+    # Position du plateau (centré)
+    start_y = (h - ROWS) // 2
+    start_x = (w - (COLS * 4)) // 2
+
+    # Affiche le titre
+    stdscr.addstr(start_y - 2, start_x, "=== Puissance 4 ===", curses.color_pair(3))
+
+    # Affiche la grille
+    for r in range(ROWS):
+        for c in range(COLS):
+            value = board[r][c]
+            if value == EMPTY:
+                color = curses.color_pair(3)
+                symbol = "·"
+            elif value == RED:
+                color = curses.color_pair(1)
+                symbol = "●"
+            else:
+                color = curses.color_pair(2)
+                symbol = "●"
+
+            stdscr.addstr(start_y + r, start_x + c * 4, f" {symbol} ", color)
+
+    # Affiche le contour
+    stdscr.addstr(start_y + ROWS + 1, start_x, " 1  2  3  4  5  6  7 ", curses.color_pair(3))
+
+    stdscr.refresh()
+
+def main(stdscr):
+    curses.curs_set(0)  # Cache le curseur
+    curses.start_color()
+    curses.use_default_colors()
+
+    # Définition des paires de couleurs (avant d’afficher quoi que ce soit)
+    curses.init_pair(1, curses.COLOR_RED, -1)
+    curses.init_pair(2, curses.COLOR_YELLOW, -1)
+    curses.init_pair(3, curses.COLOR_WHITE, -1)
+
+    # Exemple de plateau
+    board = [
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 1, 0, 2, 0, 0, 0],
+        [0, 1, 2, 2, 0, 0, 0],
+        [1, 2, 1, 1, 0, 0, 0],
+        [2, 1, 2, 1, 2, 0, 0],
+    ]
+
+    draw_board(stdscr, board)
+    stdscr.addstr(ROWS + 10, 0, "Appuie sur une touche pour quitter...")
+    stdscr.refresh()
+    stdscr.getch()
+
+curses.wrapper(main)
